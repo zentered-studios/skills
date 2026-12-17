@@ -21,7 +21,7 @@ Start it with "help me write my voice.md".
 
 Finds and cuts AI-writing tells: banned words (delve, leverage, robust,
 seamless), filler ("it's important to note"), em dashes, sycophantic
-openers, and Claude and GPT tics. A dependency-free Node script checks a
+openers, and Claude, GPT and Gemini tics. A dependency-free Node script checks a
 file or stdin. On Claude Code and Codex, an advisory hook runs it after
 every write to a prose file.
 

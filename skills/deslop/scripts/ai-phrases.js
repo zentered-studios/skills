@@ -39,18 +39,34 @@
 //   https://arize.com/blog/anthropic-says-it-fixed-claudes-writing/
 //     (Opus 5 vs 5.5: bold lead-in bullets, about 2.5x as many)
 //
+// Mannered prose (2026-12): Anthropic's own name for the habit, with "a dial
+// worth turning" and "earns its keep" as its examples:
+//   https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1
+//
+// Group `Google Gemini tics` targets Gemini 4 Argon (2026-12 update):
+//   https://graphite.io/research/ai-tells-gemini-4-argon-update
+//
+// Group `AI drafts, cross-model` holds tells measured over several 2026
+// models at once:
+//   https://zavus.ai/research/ai-writing-tells-2026/
+//     (Sonnet 5.5, GPT-5.4 mini, Gemini 3.8 Flash, GLM-5.3; the vendor sells
+//     a humanizer)
+//
 // Group `Claudisms (claudisms.ai)` hand-picks multi-word entries from the
 // CC0 banlist at https://github.com/wespomeroyny/claudisms (claudisms.json,
-// updated 2026-09-01). Single-word entries ("shape", "real", "hold") are
+// updated 2026-11-08). Single-word entries ("shape", "real", "hold") are
 // left out: they match ordinary prose far more often than they catch a tell.
 //
-// Group `OpenAI GPT tics` targets GPT-5.6 Sol and GPT-6 Astra, sourced from:
+// Group `OpenAI GPT tics` targets GPT-5.6 Sol, GPT-6 Astra and GPT-6.1 Sol,
+// sourced from:
 //   https://graphite.io/five-percent/research/ai-tells
 //   https://graphite.io/five-percent/research/ai-tells-opus-5-5-update
 //   https://github.com/asgeirtj/system_prompts_leaks/blob/main/OpenAI/gpt-5.6-sol.md
 //     (third-party leak, authenticity unverified; an avoid-list, not data)
 //   https://godofprompt.ai/prompt-library/tool/astra/for/copywriters
 //     (unattributed prompt-library blocklist, not measured)
+//   https://www.pangram.com/blog/can-pangram-detect-gpt-6-1-sol
+//     (GPT-6.1 Sol fiction names)
 
 const CHAIN_BODY = String.raw`[^,.;:!?\n–—…]*`;
 const CHAIN_SEP = String.raw`(?:\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+|\s*[;&–—]\s*(?:and\s+|or\s+)?|\s+-{1,2}\s+)`;
@@ -246,7 +262,9 @@ const WIKI_GROUP = "Signs of AI writing (Wikipedia)";
 const BANNED_GROUP = "Banned words (deslop)";
 const EXTRA_GROUP = "Additional AI tells (GPTZero)";
 const CLAUDE_GROUP = "Claude/Anthropic tics (Opus, Sonnet, Haiku, Fable)";
-const GPT_GROUP = "OpenAI GPT tics (GPT-5.6 Sol, GPT-6 Astra)";
+const GPT_GROUP = "OpenAI GPT tics (GPT-5.6 Sol, GPT-6 Astra, GPT-6.1 Sol)";
+const GEMINI_GROUP = "Google Gemini tics (Gemini 4 Argon)";
+const CROSS_GROUP = "AI drafts, cross-model (Zavus)";
 const CLAUDISMS_GROUP = "Claudisms (claudisms.ai)";
 
 const patterns = [
@@ -288,6 +306,7 @@ const patterns = [
   { id: "despite-challenges", group: WIKI_GROUP, name: '"Despite these challenges"', description: 'The challenges-and-outlook formula: "despite these challenges", "remains to be seen", "time will tell".', find: makeRegexFinder(/\bdespite\s+(?:these|those|such|its|their|the|numerous|significant|ongoing)\s+(?:\w+\s+)?challenges\b|\bfac(?:e|es|ed|ing)\s+(?:several|numerous|many|significant|various|a\s+number\s+of)\s+challenges\b|\bchallenges\s+remain\b|\bremains\s+to\s+be\s+seen\b|\b(?:only\s+)?time\s+will\s+tell\b/gi) },
   { id: "participle-tail", group: WIKI_GROUP, name: "Participle sentence tails", description: 'Superficial analysis bolted onto a sentence end: "..., highlighting the ...".', find: makeRegexFinder(/,\s+(?:highlighting|underscoring|emphasizing|showcasing|reflecting|demonstrating|illustrating|signaling|solidifying|cementing|reinforcing|underlining)\s+(?:its|his|her|their|our|the|a|an|how|that|what|both)\b[^.!?\n]*/gi) },
   { id: "promo", group: WIKI_GROUP, name: "Promotional boilerplate", description: 'Travel-brochure tone: "nestled in", "in the heart of", "hidden gem", "boasts a", "breathtaking".', find: makeRegexFinder(/\bnestled\s+(?:in|on|among|between|along|at)\b|\bin\s+the\s+heart\s+of\b|\brich\s+(?:cultural\s+|historical\s+)?(?:heritage|history|tapestry)\b|\bhidden\s+gem\b|\bmust-(?:visit|see|try)\b|\bbreathtaking\b|\bboasts?\s+(?:a|an|the)\b|\bstunning\s+(?:views?|scenery|architecture|backdrop)\b/gi) },
+  { id: "corrective-disclaimer", group: WIKI_GROUP, name: '"Should be treated as X rather than Y"', description: 'Source-caution disclaimers, which Wikipedia dates to mid-2026 models: "should be treated as tradition rather than as evidence", "should be distinguished from". ("Does not establish" is in gpt-astra-hedge.)', find: makeRegexFinder(/\bshould\s+be\s+(?:treated|read|understood|viewed|regarded|seen|interpreted)\s+as\s+[^.!?\n;]{1,80}?\brather\s+than\b|\bshould\s+be\s+distinguished\s+from\b/gi) },
   { id: "ai-leftovers", group: WIKI_GROUP, name: "Chatbot leftovers", description: 'Artifacts pasted straight from a chatbot: "as an AI language model", "knowledge cutoff", plus markup debris like "oaicite" and the AI referrer tags "utm_source=chatgpt.com", "utm_source=openai", "utm_source=copilot.com" and "referrer=grok.com".', find: makeRegexFinder(/\bas\s+an\s+ai(?:\s+language)?\s+model\b|\bas\s+of\s+my\s+last\s+(?:update|training)\b|\bknowledge\s+cutoff\b|\bI\s+(?:cannot|can['’]t|do\s+not|don['’]t)\s+(?:browse\s+the\s+internet|access\s+real-?time)\b|contentReference|oaicite|turn0(?:search|news|image)\d*|attributableIndex|(?:utm_source=(?:openai|chatgpt\.com|copilot\.com)|referrer=grok\.com)(?![\w-]|\.\w)/gi) },
 
   { id: "banned-fillers", group: BANNED_GROUP, name: "Banned filler phrase", description: "Phrases skills/deslop/SKILL.md bans outright: honestly, to be honest, my honest take, it's worth noting, it's important to note, at the end of the day, let's dive in, I hope this helps, feel free to, deep dive.", find: makeRegexFinder(/\bhonestly\b|\bto\s+be\s+honest\b|\bit(?:['’]s|\s+is)\s+(?:worth\s+noting|important\s+to\s+note)\b|\bmy\s+honest\s+take\b|\bat\s+the\s+end\s+of\s+the\s+day\b|\blet['’]s\s+dive\s+in\b|\bI\s+hope\s+this\s+helps\b|\bfeel\s+free\s+to\b|\b(?:a\s+)?deep\s+dive\b/gi) },
@@ -310,6 +329,7 @@ const patterns = [
   { id: "claude-this-matters", group: CLAUDE_GROUP, name: '"This matters" / "Why X matters"', description: 'Graphite, Opus 5.5 vs human text: "this matters" 116x, a sentence or heading opening "Why X matters" 92x, "matters most" 12x. Also "and that matters", "because it matters".', find: makeRegexFinder(/\bthis\s+matters\b|(?:^|[.!?]\s+|\n)(?:#+\s+)?Why\s+(?:[\w'’-]+\s+){1,4}?matters?\b|\bmatters\s+most\b|\b(?:and|because)\s+(?:that|it)\s+matters\b/gi) },
   { id: "claude-more-than-a", group: CLAUDE_GROUP, name: '"Is more than a X, it’s Y"', description: 'Graphite: Opus 5.5 uses "is more than a ..., it" at 98x the human rate, in place of the older "not X, it’s Y".', find: makeRegexFinder(/(?:\b(?:is|are|was|were)|['’]s)\s+(?:much\s+)?more\s+than\s+(?:just\s+)?(?:a|an)\s+[^.!?\n,;]{1,40}[,;:–]\s*(?:it|they|this|that)(?:\s+(?:is|are|was|were)\b|['’](?:s|re)\b)/gi) },
   { id: "claude-opus55-transitions", group: CLAUDE_GROUP, name: "Opus 5.5 stock transitions", description: 'Graphite, Opus 5.5 vs human text: "looking ahead, the" 40x, "rather than simply" 32x, "adds another layer" 27x, "what comes next" 24x, "just as important" 13x.', find: makeRegexFinder(/\blooking\s+ahead\s*,?\s+the\b|\brather\s+than\s+simply\b|\badd(?:s|ed|ing)?\s+another\s+layer\b|\bwhat\s+comes\s+next\b|\bjust\s+as\s+important\b/gi) },
+  { id: "claude-mannered", group: CLAUDE_GROUP, name: "Mannered prose", description: 'Metaphor in place of a plain statement. Anthropic’s Fable 5.1 guide gives "a dial worth turning" and "this point earns its keep"; claudisms.ai lists "earns its keep" too.', find: makeRegexFinder(/\bearn(?:s|ed|ing)?\s+(?:its|their)\s+keep\b|\bdials?\s+worth\s+turning\b/gi) },
   { id: "claude-fiction-stock", group: CLAUDE_GROUP, name: "Opus 5.5 fiction stock phrases", description: 'Pangram: "said quietly", "for a long moment" and "felt something" appear far more often in Opus 5.5 fiction.', find: makeRegexFinder(/\bsaid\s+quietly\b|\bfor\s+a\s+long\s+moment\b|\bfelt\s+something\b/gi) },
   { id: "claude-bold-leadin", group: CLAUDE_GROUP, name: "Bold lead-in bullet runs", description: 'Four or more list items in a row opening on "**Term:**". Arize: Opus 5.5 writes about 2.5x as many as Opus 5. claudisms.ai lists the same "Bold term: explanation" format.', find: makeBoldLeadInFinder() },
 
@@ -319,10 +339,19 @@ const patterns = [
   { id: "gpt-signpost", group: GPT_GROUP, name: "Formulaic signposts", description: 'From an unattributed Astra prompt blocklist: "Bottom line:", "The simplest mental model is", sentence-initial "Importantly,", and the verb "foster".', find: makeRegexFinder(/\bbottom\s+line\s*:|\bthe\s+simplest\s+mental\s+model\b|(?:^|[.!?]\s+|\n)Importantly\s*[,:]|\bfoster(?:s|ed|ing)?\b/gi) },
   { id: "gpt-astra-dimension", group: GPT_GROUP, name: '"Another dimension"', description: 'Graphite: GPT-6 Astra uses the transition "another dimension" at 117x the human rate.', find: makeRegexFinder(/\banother\s+dimension\b/gi) },
 
+  { id: "gpt-fiction-names", group: GPT_GROUP, name: "Stock fiction names", description: 'Pangram: GPT-6.1 Sol names its female characters Mara or Maya, usually with the initials M.V.: "Mara Vale", "Mara Velez", "Mara Venn". Haiku 5.5 also favors Maya, Mara and Ruth.', find: makeRegexFinder(/\b(?:Mara|Maya)\s+(?:Vale|Velez|Venn)\b/g) },
+
+  { id: "gemini-stock-phrase", group: GEMINI_GROUP, name: "Gemini stock phrases", description: 'Graphite, Gemini 4 Argon vs human text: "bridges the gap" 70x, "fast-paced world" 51x, "half the battle" 37x, "heavy lifting" 15x, "crystal clear" 10x, "gold standard" 10x.', find: makeRegexFinder(/\bbridg(?:e|es|ed|ing)\s+the\s+gap\b|\bfast[-\s]paced\s+world\b|\bhalf\s+the\s+battle\b|\bheavy\s+lifting\b|\bcrystal[-\s]clear\b|\bgold\s+standard\b/gi) },
+  { id: "gemini-transition", group: GEMINI_GROUP, name: "Formal sentence transitions", description: 'Sentence-initial "Furthermore", "Conversely", "Additionally". Graphite, Gemini 4 Argon vs human text: 24x, 14x and 3.2x. "Furthermore" is in 45% of Argon’s articles and almost none of Astra’s or Opus 5.5’s.', find: makeRegexFinder(/(?:^|[.!?]\s+|\n)(?:Furthermore|Conversely|Additionally)\b/g) },
+  { id: "gemini-drastically", group: GEMINI_GROUP, name: '"Drastically"', description: 'Graphite: Gemini 4 Argon uses the intensifier "drastically" at 12x the human rate. Give the number instead.', find: makeRegexFinder(/\bdrastically\b/gi) },
+
+  { id: "cross-whether-youre", group: CROSS_GROUP, name: '"Whether you’re X or Y"', description: 'The audience-sweeping opener. Zavus: "whether you’re" is 7.1x the human rate in drafts written from scratch by four 2026 models.', find: makeRegexFinder(/\bwhether\s+you(?:['’]re|\s+are)\s+(?:an?\s+|just\s+)?[^.!?\n;]{1,80}?\bor\b/gi) },
+
   { id: "claudism-reflective", group: CLAUDISMS_GROUP, name: "Reflective-pose filler", description: 'claudisms.ai: "worth sitting with", "a hard thing to sit with.", "I keep coming back to", "which brings me back to", "I can’t stop thinking about", "what I keep running into", "the question that keeps coming up".', find: makeRegexFinder(/\bworth\s+sitting\s+with\b|\bsit\s+with(?=\s*[.!?\n])|\b(?:I|we)\s+keep\s+coming\s+back\s+to\b|\bbrings?\s+(?:me|us)\s+back\s+to\b|\bI\s+can['’]t\s+stop\s+thinking\s+about\b|\bwhat\s+I\s+keep\s+(?:running\s+into|hitting|noticing|finding|seeing|landing\s+on)\b|\bwhere\s+I\s+keep\s+landing\b|\bthe\s+question\s+(?:that\s+|I\s+)?(?:kept|keeps|keep)\s+coming\s+(?:up|back\s+to)\b/gi) },
   { id: "claudism-reveal", group: CLAUDISMS_GROUP, name: "Staged reveal", description: 'claudisms.ai: "here’s where it gets interesting", "the one that surprised me most", "what struck me hardest", "stuck with me", "hit a nerve", "what I didn’t expect to find", "if I had to pick one", "hits hardest", "that’s the tell".', find: makeRegexFinder(/\bhere['’]s\s+where\s+it\s+gets\s+interesting\b|\bhere['’]s\s+the\s+(?:part|moment|analogy)\s+that\s+(?:stuck|hit|clicked|landed)\b|\bthe\s+one\s+that\s+surprised\s+me\s+(?:the\s+)?most\b|\bwhat\s+struck\s+me\s+(?:the\s+)?(?:hardest|most)\b|\b(?:stuck|stayed)\s+with\s+me\b|\b(?:hit|struck)\s+a\s+(?:nerve|chord)\b|\bwhat\s+I\s+didn['’]t\s+expect\s+to\s+find\b|\bif\s+I\s+had\s+to\s+pick\s+one\b|\bwhat\s+got\s+me\s+was\b|\bthe\s+thing\s+that\s+got\s+(?:to\s+)?me\b|\b(?:hits|lands|strikes)\s+(?:the\s+)?hardest\b|\bthat['’]s\s+the\s+tell\b|\bthe\s+tell\s+is\b/gi) },
-  { id: "claudism-metaphor", group: CLAUDISMS_GROUP, name: "Stock metaphors", description: 'claudisms.ai: "doing the heavy lifting", "we’ve seen this movie before", "nobody handed you", "what stays yours", "throughline", "different physics", "paradigm shift", "first wave of a multi-year transition", "best operators", "quietly dropped".', find: makeRegexFinder(/\bdoing\s+(?:all\s+)?the\s+(?:heavy\s+)?lifting\b|\bseen\s+this\s+movie\s+before\b|\b(?:nobody|no\s+one)\s+(?:handed|gave)\s+you\b|\bstays?\s+yours\b|\bthroughlines?\b|\bdifferent\s+physics\b|\bparadigm\s+shifts?\b|\bfirst\s+wave\s+of\s+a\s+multi-year\b|\b(?:best|top)\s+(?:operators|practitioners)\b|\bquietly\s+(?:dropped|stopped|refuses?|shifts?|erodes?)\b|\b(?:shifts|erodes|changes)\s+quietly\b/gi) },
+  { id: "claudism-metaphor", group: CLAUDISMS_GROUP, name: "Stock metaphors", description: 'claudisms.ai: "doing the heavy lifting", "we’ve seen this movie before", "nobody handed you", "what stays yours", "throughline", "different physics", "paradigm shift", "quietly dropped".', find: makeRegexFinder(/\bdoing\s+(?:all\s+)?the\s+(?:heavy\s+)?lifting\b|\bseen\s+this\s+movie\s+before\b|\b(?:nobody|no\s+one)\s+(?:handed|gave)\s+you\b|\bstays?\s+yours\b|\bthroughlines?\b|\bdifferent\s+physics\b|\bparadigm\s+shifts?\b|\bquietly\s+(?:dropped|stopped|refuses?|shifts?|erodes?)\b|\b(?:shifts|erodes|changes)\s+quietly\b/gi) },
   { id: "claudism-landing", group: CLAUDISMS_GROUP, name: "Invented consensus and landing", description: 'claudisms.ai: "here’s where I landed", "what I want you to see", "what I want people to take away", "everyone I’ve worked with", "most people I’ve talked to", "nobody I know".', find: makeRegexFinder(/\b(?:here['’]?s|here\s+is)\s+where\s+I\s+(?:landed|come\s+down)\b|\bwhat\s+I\s+(?:keep\s+)?want(?:ing)?\s+(?:you|people)\s+to\s+(?:see|take\s+away)\b|\beveryone\s+I['’]ve\s+worked\s+with\b|\bmost\s+people\s+I['’]ve\s+(?:talked|spoken)\s+to\b|\bnobody\s+I\s+know\b/gi) },
+  { id: "claudism-nobody", group: CLAUDISMS_GROUP, name: '"The question nobody asks"', description: 'claudisms.ai: the false-consensus flourish. "The failure nobody plans for", "the part nobody talks about", "what nobody tells you". Plain factual use ("a page nobody opens") is fine.', find: makeRegexFinder(/\bthe\s+(?:one\s+)?(?:thing|question|part|failure)\s+(?:that\s+)?(?:nobody|no\s+one)\b|\bwhat\s+(?:nobody|no\s+one)\s+tells\s+you\b/gi) },
   { id: "claudism-phrases", group: CLAUDISMS_GROUP, name: "Stock AI phrases", description: 'claudisms.ai "Phrases" and "Vocabulary": "At its core,", "When it comes to", "This is where X comes in", "cannot be overstated", "shed light on", "pave the way", "reflecting a broader trend", "marking a significant shift", "I love that you asked", "let’s break it down", "let’s unpack", "harness the power", "realm of", "groundbreaking", "transformative", "game-changing".', find: makeRegexFinder(/(?:^|[.!?]\s+|\n)At\s+its\s+core\b|\bwhen\s+it\s+comes\s+to\b|\bthis\s+is\s+where\s+[\w'’ -]{1,30}?\s+comes?\s+in\b|\bcan(?:not|['’]t)\s+be\s+overstated\b|\bsh(?:ed|eds|edding)\s+(?:new\s+)?light\s+on\b|\bpav(?:e|es|ed|ing)\s+the\s+way\b|\breflecting\s+a\s+broader\s+trend\b|\bmarking\s+a\s+significant\s+shift\b|\bI\s+love\s+that\s+you\s+asked\b|\blet['’]s\s+(?:break\s+(?:it|this)\s+down|unpack)\b|\bharness(?:es|ed|ing)?\s+the\s+power\b|\b(?:in\s+the\s+)?realms?\s+of\b|\bgroundbreaking\b|\btransformative\b|\bgame-changing\b/gi) },
 
 ];
