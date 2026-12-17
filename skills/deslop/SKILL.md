@@ -3,7 +3,7 @@ name: deslop
 description: >-
   Find and cut AI-writing tells in any text: banned words (delve, leverage,
   robust, seamless), filler ("it's important to note", "not just X but Y"), em
-  dashes, sycophantic openers, Claude and GPT tics. Use when drafting or
+  dashes, sycophantic openers, Claude, GPT and Gemini tics. Use when drafting or
   reviewing prose, when asked "does this sound like ChatGPT wrote it", to run
   the AI-phrase checker, or to act on what the deslop hook flagged. For tone
   and structure, use the voice skill or the person's voice.md.
@@ -59,6 +59,20 @@ blocking:
   "genuinely", "In short,", "this matters", runs of bold lead-in bullets.
 - GPT tics: "My blunt take", "let's take a step back", "Bottom line:",
   "another dimension".
+- Gemini tics: "half the battle", "bridges the gap", "crystal clear",
+  "gold standard", "drastically", sentences opening on "Furthermore,",
+  "Conversely," or "Additionally,".
+- Mannered prose: metaphor where a plain statement exists. "This index
+  earns its keep" means "this index is worth its cost". Write the second.
+- Contrast framing: "X, not Y" or "X rather than Y" when nobody proposed
+  Y. State X. Keep the contrast when it corrects a real mistake.
+- Source-caution disclaimers: "should be treated as X rather than Y",
+  "does not establish". Say what is known and what is missing.
+- Announcements and slogans: a sentence that labels the next point, a
+  slogan that sums up the last one, a compound label invented for the
+  occasion ("exact-head checks").
+- Sweeping address: "Whether you're a beginner or an expert", "the
+  question nobody asks".
 - Reflective-pose filler: "worth sitting with", "I keep coming back to".
 - Rhetorical shape: stacked questions, echoing sentence openers, a colon
   into a list of three.
@@ -105,8 +119,10 @@ node <skill dir>/scripts/check-ai-phrases.js --file draft.md
 echo "$TEXT" | node <skill dir>/scripts/check-ai-phrases.js
 ```
 
-Exit 0 means clean, exit 1 means tells found. `--strict` checks the banned
-list only.
+Exit 0 means no pattern matched, exit 1 means tells found. A clean exit is
+not a pass: the 5.5 Claude models write almost no em dashes, and the newest
+models have no measured phrase list yet. Read for mannered prose, contrast
+framing and announcements by hand. `--strict` checks the banned list only.
 
 Installed as a plugin on Claude Code or Codex, the same script runs as a
 `PostToolUse` hook (`hooks/hooks.json` at the plugin root) after each

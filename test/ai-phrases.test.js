@@ -96,6 +96,14 @@ const FIXTURES = {
   "gpt-astra-hedge": { hit: "The log does not establish a root cause.", miss: "The log shows the root cause." },
   "gpt-signpost": { hit: "Importantly, the job retries. Bottom line: it works.", miss: "The job retries and works." },
   "gpt-astra-dimension": { hit: "Batching adds another dimension to the scheduler.", miss: "The tensor has a third dimension." },
+  "gpt-fiction-names": { hit: "Mara Vale closed the ledger.", miss: "Mara closed the ledger." },
+  "gemini-stock-phrase": { hit: "Good logs are half the battle, and tracing bridges the gap.", miss: "The battle over tabs took half the meeting." },
+  "gemini-transition": { hit: "The cache is cold. Furthermore, the index is stale.", miss: "The log goes no furthermore than Tuesday." },
+  "gemini-drastically": { hit: "This drastically reduces build time.", miss: "This cuts build time from 14 to 6 minutes." },
+  "cross-whether-youre": { hit: "Whether you're a beginner or a seasoned engineer, start here.", miss: "The form asks whether you're over 18." },
+  "corrective-disclaimer": { hit: "The figure should be treated as an estimate rather than as a measurement.", miss: "The figure is an estimate." },
+  "claude-mannered": { hit: "This index earns its keep.", miss: "Keep the index." },
+  "claudism-nobody": { hit: "This is the failure nobody plans for.", miss: "The wiki has a page nobody opens." },
   "claudism-reflective": { hit: "That is worth sitting with. I keep coming back to the logs.", miss: "Sit with the on-call engineer during the drill." },
   "claudism-reveal": { hit: "Here's where it gets interesting: that's the tell.", miss: "Here's where the config file lives." },
   "claudism-metaphor": { hit: "The index is doing the heavy lifting, and we've seen this movie before.", miss: "The index makes the query fast." },
@@ -157,6 +165,11 @@ const EXTRA = [
   ["ai-leftovers", false, "See https://example.com/?utm_source=openai-partners"],
   ["ai-leftovers", true, "See https://example.com/?referrer=grok.com."],
   ["ai-leftovers", false, "[Read the launch post](https://example.com/?utm_source=zentered-studios&utm_medium=post)"],
+  ["gemini-transition", false, "It is faster and, conversely, uses more memory."],
+  ["gemini-transition", true, "Additionally, the queue drains."],
+  ["cross-whether-youre", true, "It works whether you are new to SQL or not."],
+  ["corrective-disclaimer", false, "Dates should be treated as UTC."],
+  ["claudism-metaphor", false, "The best operators page first."],
 ];
 for (const [id, shouldMatch, text] of EXTRA) {
   test(`${id}: extra case (${shouldMatch ? "hit" : "miss"}) ${JSON.stringify(text.slice(0, 30))}`, () => {
